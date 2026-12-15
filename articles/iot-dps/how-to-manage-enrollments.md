@@ -1,10 +1,11 @@
 ---
+
 title: Manage device enrollments in the Azure portal
 titleSuffix: Azure IoT Hub Device Provisioning Service
 description: How to manage group and individual device enrollments for your Device Provisioning Service (DPS) in the Azure portal.
-author: Usha-Rathnavel
-ms.author: usrathna
-ms.date: 11/10/2026
+author: jesusbar
+ms.author: jesusbar
+ms.date: 12/15/2026
 ms.topic: how-to
 ms.service: azure-iot-hub
 services: iot-dps
@@ -39,15 +40,20 @@ For a walkthrough that demonstrates how to create and use enrollment groups with
 To create an X.509 certificate enrollment group:
 
 <!-- INCLUDE -->
+
 [!INCLUDE [iot-dps-enrollment-group-x509.md](../../includes/iot-dps-enrollment-group-x509.md)]
 
 ### [Symmetric key](#tab/key)
 
 For a walkthrough that demonstrates how to create and use enrollment groups with symmetric keys, see [Tutorial: Provision devices using symmetric key enrollment groups](how-to-legacy-device-symm-key.md).
 
+> [!NOTE]
+> If you provide your own symmetric keys instead of having DPS generate them, the keys must meet the [symmetric key requirements](concepts-symmetric-key-attestation.md#symmetric-key-requirements).
+
 To create a symmetric key enrollment group:
 
 <!-- INCLUDE -->
+
 [!INCLUDE [iot-dps-enrollment-group-key.md](../../includes/iot-dps-enrollment-group-key.md)]
 
 ### [TPM](#tab/tpm)
@@ -61,6 +67,7 @@ Enrollment groups don't support TPM attestation.
 An individual enrollment is an entry for a single device that can be assigned to an IoT hub. Devices using [X.509 certificates](concepts-x509-attestation.md), [symmetric key](concepts-symmetric-key-attestation.md), and [TPM attestation](concepts-tpm-attestation.md) are supported.
 
 
+
 ### [X.509 certificate](#tab/x509)
 
 For a walkthrough of how to create and use individual enrollments with X.509 certificates, see [Quickstart: Provision an X.509 certificate device](quick-create-simulated-device-x509.md#create-a-device-enrollment).
@@ -68,15 +75,20 @@ For a walkthrough of how to create and use individual enrollments with X.509 cer
 To create an X.509 certificate individual enrollment:
 
 <!-- INCLUDE -->
+
 [!INCLUDE [iot-dps-individual-enrollment-x509.md](../../includes/iot-dps-individual-enrollment-x509.md)]
 
 ### [Symmetric key](#tab/key)
 
 For a walkthrough of how to create and use individual enrollments with symmetric keys, see [Quickstart: Provision a symmetric key device](quick-create-simulated-device-symm-key.md#create-a-device-enrollment).
 
+> [!NOTE]
+> If you provide your own symmetric keys instead of having DPS generate them, the keys must meet the [symmetric key requirements](concepts-symmetric-key-attestation.md#symmetric-key-requirements).
+
 To create a symmetric key individual enrollment:
 
 <!-- INCLUDE -->
+
 [!INCLUDE [iot-dps-individual-enrollment-key.md](../../includes/iot-dps-individual-enrollment-key.md)]
 
 ### [TPM](#tab/tpm)
@@ -86,6 +98,7 @@ For a walkthrough of how to create and use individual enrollments using TPM atte
 To create a TPM individual enrollment:
 
 <!-- INCLUDE -->
+
 [!INCLUDE [iot-dps-individual-enrollment-tpm.md](../../includes/iot-dps-individual-enrollment-tpm.md)]
 
 ---
@@ -95,16 +108,14 @@ To create a TPM individual enrollment:
 To update an existing enrollment entry:
 
 1. Sign in to the [Azure portal](https://portal.azure.com) and navigate to your Device Provisioning Service instance.
+2. Select **Manage enrollments** from the **Settings** section of the navigation menu.
+3. Select either the **Enrollment groups** or **Individual enrollments** tab, depending on whether you want to update an enrollment group or an individual enrollment.
+4. Select the name of the enrollment entry that you wish to modify.
+5. On the enrollment entry details page, you can update all items, except the security type and credentials.
+6. Once completed, select **Save**.
 
-1. Select **Manage enrollments** from the **Settings** section of the navigation menu.
-
-1. Select either the **Enrollment groups** or **Individual enrollments** tab, depending on whether you want to update an enrollment group or an individual enrollment.
-
-1. Select the name of the enrollment entry that you wish to modify.
-
-1. On the enrollment entry details page, you can update all items, except the security type and credentials.
-
-1. Once completed, select **Save**.
+> [!NOTE]
+> To replace an enrollment's symmetric keys, or to correct the format of a key that doesn't meet the [symmetric key requirements](concepts-symmetric-key-attestation.md#symmetric-key-requirements), use [az iot dps enrollment update](/cli/azure/iot/dps/enrollment#az-iot-dps-enrollment-update) for an individual enrollment or [az iot dps enrollment-group update](/cli/azure/iot/dps/enrollment-group#az-iot-dps-enrollment-group-update) for an enrollment group. You can also use the [DPS REST APIs](/rest/api/iot-dps/) or the [DPS service SDKs](libraries-sdks.md). For steps, see [Symmetric key format errors](how-to-troubleshoot-dps.md#symmetric-key-format-errors).
 
 ## Link a device to a WoT Thing Model (preview)
 
@@ -126,18 +137,18 @@ instance. Configure the enrollment's allocation settings to use the intended hub
 To configure the reference for an enrollment group:
 
 1. Author a WoT Thing Model that describes your device type, including its
-   properties, actions, and events. For the model structure, see the
-   [W3C Thing Model specification](https://www.w3.org/TR/wot-thing-description11/#thing-model).
-1. Create or update the model in the Schema Registry for your ADR namespace.
-   Copy the model ID that you want to associate with the devices.
-1. In your DPS instance in the Azure portal, select **Manage enrollments** >
-   **Enrollment groups**, and create or open the enrollment group.
-1. Under **Device settings**, enter the model ID in **Device type reference**.
-   This field contains the reference, not the Thing Model JSON.
-1. Save the enrollment group.
-1. Provision the devices through the enrollment group. DPS applies the reference
-   to each device's ADR record during provisioning. ADR synchronizes the
-   reference to the linked IoT hub as read-only device metadata.
+properties, actions, and events. For the model structure, see the
+[W3C Thing Model specification](https://www.w3.org/TR/wot-thing-description11/#thing-model).
+2. Create or update the model in the Schema Registry for your ADR namespace.
+Copy the model ID that you want to associate with the devices.
+3. In your DPS instance in the Azure portal, select **Manage enrollments** >
+**Enrollment groups**, and create or open the enrollment group.
+4. Under **Device settings**, enter the model ID in **Device type reference**.
+This field contains the reference, not the Thing Model JSON.
+5. Save the enrollment group.
+6. Provision the devices through the enrollment group. DPS applies the reference
+to each device's ADR record during provisioning. ADR synchronizes the
+reference to the linked IoT hub as read-only device metadata.
 
 For an individual enrollment, configure **Device type reference** in that
 enrollment's **Device settings** instead.
@@ -160,18 +171,12 @@ during provisioning or reprovisioning, not as a device twin update.
 To remove an enrollment entry:
 
 1. Sign in to the [Azure portal](https://portal.azure.com) and navigate to your Device Provisioning Service instance.
-
-1. Select **Manage enrollments** from the **Settings** section of the navigation menu.
-
-1. Select either the **Enrollment groups** or **Individual enrollments** tab, depending on whether you want to remove an enrollment group or an individual enrollment.
-
-1. Select the enrollment entry you want to remove.
-
-1. At the top of the page, select **Delete**.
-
-1. When prompted to confirm, select **Yes**.
-
-1. Once the action is completed, you see that your entry is removed from the list of device enrollments.
+2. Select **Manage enrollments** from the **Settings** section of the navigation menu.
+3. Select either the **Enrollment groups** or **Individual enrollments** tab, depending on whether you want to remove an enrollment group or an individual enrollment.
+4. Select the enrollment entry you want to remove.
+5. At the top of the page, select **Delete**.
+6. When prompted to confirm, select **Yes**.
+7. Once the action is completed, you see that your entry is removed from the list of device enrollments.
 
 > [!NOTE]
 > Deleting an enrollment group doesn't delete the registration records for devices in the group. DPS uses the registration records to determine whether the maximum number of registrations is reached for the DPS instance. Orphaned registration records still count against this quota. For the current maximum number of registrations supported for a DPS instance, see [Quotas and limits](about-iot-dps.md#quotas-and-limits).
@@ -182,3 +187,4 @@ To remove an enrollment entry:
 
 * Learn more about [How to link and manage IoT hubs](./how-to-manage-linked-iot-hubs.md).
 * Understand [How to use allocation policies to provision devices across multiple IoT hubs](./how-to-use-allocation-policies.md).
+
